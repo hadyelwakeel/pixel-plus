@@ -66,7 +66,7 @@ export function mountBuddy(el, opts = {}) {
 
   (async () => {
     try {
-      const res = await fetch('/buddy/chick3d/chick-opt.glb');
+      const res = await fetch('/pixel-plus/buddy/chick3d/chick-opt.glb');
       if (!res.ok) throw new Error('GLB HTTP ' + res.status);
       const buf = await res.arrayBuffer();
       const gltf = await new Promise((resolve, reject) => {
