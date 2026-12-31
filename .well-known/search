@@ -1,0 +1,3 @@
+# Search results for: ""
+
+Add a query to search adamperlis.com: `https://adamperlis.com/.well-known/search?q={query}`, with `{query}` replaced by URL-encoded keywords or a question. For example: `https://adamperlis.com/.well-known/search?q=apps%20Adam%20has%20built`.

@@ -1,0 +1,1 @@
+function e(e){window.__siteStarted?e():window.addEventListener(`site:start`,e,{once:!0})}function t(){window.__siteStarted||(window.__siteStarted=!0,window.dispatchEvent(new Event(`site:start`)))}export{t as n,e as t};

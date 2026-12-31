@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- The site is light, so this page is too: the bot's lighting and the
+     customizer follow <html data-theme> before the system setting. -->
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Companion bot</title>
+    <!--
+      The companion bot: a furry 3D bot for any web app, from the
+      companion-bot plugin in adam-plugins (github.com/adamperlis/adam-plugins),
+      made for my support desk. This page installs it the way the plugin
+      tells you to: the companion-bot/ folder copied whole beside the page,
+      one script tag, then <companion-bot> wherever a bot goes.
+
+      Three.js r186 draws it on WebGPU, then WebGL 2; older devices get a
+      flat WebGL 1 version, and a still picture after that. Its dials are
+      DialKit, by Josh Puckett.
+    -->
+    <script>
+      // Before the bot loads: keep the look you apply here apart from
+      // anything else on adamperlis.com that stores one.
+      window.companionBotConfig = { storageKey: "adamperlis.playground.bot" };
+    </script>
+    <script type="module" src="companion-bot/companion-bot.js"></script>
+    <style>
+      * { box-sizing: border-box; }
+      /* One screen, like an app: the bot and its moods stay at the top, Apply
+         stays at the bottom, and the customizer scrolls between them, so the
+         preview stays in view while you pull the dials. */
+      html, body { height: 100%; }
+      body {
+        display: flex; flex-direction: column; overflow: hidden;
+        margin: 0;
+        background: #f5f5f2;
+        color: #161615;
+        font: 15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* The bot that wears what you apply, and the app's mood */
+      .top {
+        flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 12px 24px; padding: 20px 24px; border-bottom: 1px solid #ebebe7;
+      }
+      .who { display: flex; align-items: center; gap: 12px; margin: 0; color: #8a8a85; }
+      .who strong { color: #161615; font-weight: 500; }
+      .moods { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #ebebe7; }
+      .moods button {
+        min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px;
+        background: transparent; color: #8a8a85; font: inherit; font-size: 13px; cursor: pointer;
+        transition: background-color 0.2s ease-out, color 0.2s ease-out;
+      }
+      .moods button:hover { color: #161615; }
+      .moods button[aria-pressed="true"] { background: #fff; color: #161615; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
+
+      /* The customizer, in the site's colours: it reads them from --cb-* */
+      .cb-customizer {
+        --cb-bg: #f5f5f2; --cb-card: #ffffff; --cb-sunk: #efefeb; --cb-hover: #ebebe7; --cb-line: #e3e3de;
+        --cb-ink: #161615; --cb-muted: #8a8a85; --cb-faint: #c6c6c0;
+        --cb-strong: #161615; --cb-strong-ink: #ffffff; --cb-strong-line: #161615;
+        min-height: 0; border-radius: 0;
+      }
+      #customizer { flex: 1; min-height: 0; display: grid; }
+      /* the part that scrolls; the preview card is sticky inside it */
+      .cb-body { overflow-y: auto; }
+      /* one column on a phone: a pinned preview would leave no room for the dials */
+      @media (max-width: 760px) { .cb-preview-card { position: static; } }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <p class="who">
+        <companion-bot size="56" name="applied" gaze="right" aria-hidden="true"></companion-bot>
+        <span><strong>Your bot.</strong> It wears what you apply.</span>
+      </p>
+      <div class="moods" role="group" aria-label="The app's mood">
+        <button type="button" data-mood="idle" aria-pressed="true">Idle</button>
+        <button type="button" data-mood="working" aria-pressed="false">Working</button>
+        <button type="button" data-mood="sleeping" aria-pressed="false">Sleeping</button>
+      </div>
+    </div>
+    <div id="customizer"></div>
+
+    <script type="module">
+      import { mountCustomizer } from "./companion-bot/customizer.js";
+
+      mountCustomizer(document.querySelector("#customizer"), {
+        title: "Make it yours",
+        subtitle: "Pick a preset or pull the dials. Apply dresses the bot above.",
+        applyLabel: "Apply",
+      });
+
+      // In an app, the mood comes from real state: a request in flight is
+      // working, a paused job or offline is sleeping. Here it's yours to set.
+      document.querySelector(".moods").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-mood]");
+        if (!button) return;
+        window.companionBot.mood(button.dataset.mood);
+        for (const b of document.querySelectorAll("[data-mood]")) b.setAttribute("aria-pressed", String(b === button));
+      });
+    </script>
+  </body>
+</html>

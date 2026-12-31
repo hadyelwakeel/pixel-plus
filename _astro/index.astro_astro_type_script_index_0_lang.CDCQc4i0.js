@@ -1,0 +1,1 @@
+import"./sections.krCGIhE_.js";var e=document.querySelector(`[data-marvin]`);e?.querySelectorAll(`[data-marvin-mode]`).forEach((t,n,r)=>t.addEventListener(`click`,()=>{let n=t.dataset.marvinMode===`light`;e.toggleAttribute(`data-light`,n),r.forEach(e=>e.setAttribute(`aria-pressed`,String(e===t)))}));

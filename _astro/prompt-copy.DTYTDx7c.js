@@ -1,0 +1,3 @@
+document.querySelectorAll(`[data-prompt]`).forEach(e=>{let t=e.querySelector(`[data-prompt-copy]`),n=e.querySelector(`[data-prompt-text]`),r=[...n.querySelectorAll(`p`)].map(e=>e.textContent?.trim()??``);t.addEventListener(`click`,async()=>{let e=!1;try{await navigator.clipboard.writeText(r.join(`
+
+`)),e=!0}catch{window.getSelection()?.selectAllChildren(n),e=document.execCommand(`copy`)}t.textContent=e?`Copied`:`Selected`,setTimeout(()=>t.textContent=`Copy`,1800)})});

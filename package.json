@@ -1,0 +1,10 @@
+{
+  "name": "pixel-plus",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local mirror of adamperlis.com rebranded to Hadi, with Egyptian-colloquial Buddy voice and 3D chick mascot",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  }
+}

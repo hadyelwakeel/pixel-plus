@@ -1,0 +1,1 @@
+function e(e){return Math.min(window.innerWidth*.9,640,window.innerHeight*.7,e*.9)}function t(t){return e(t)/(.921875*t)}function n(t){let n=e(t),r=(t-n)/2;return{x:r+n*.075,top:r+n*.07,bottom:r+n*.055}}export{t as n,e as r,n as t};

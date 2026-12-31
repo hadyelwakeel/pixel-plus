@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academy’s sliced text</title>
+<style>
+  :root {
+    --olive: #d9dbd2;
+    --rule: #a4a794;
+    --ink: #111;
+    --travel: clamp(280px, 85vh, 600px);
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--olive); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+  .demo { display: grid; height: 100dvh; grid-template-rows: minmax(0, 1fr) auto; }
+  .scroll { overflow: auto; scrollbar-width: thin; scroll-timeline: --slice-progress block; }
+  .runway { height: 100%; }
+  .scene {
+    position: sticky;
+    top: 0;
+    height: 100%;
+    padding: clamp(16px, 4vw, 48px);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .section-title { margin: 0; border-bottom: 1px solid var(--rule); padding-bottom: .75rem; font-size: 1rem; font-weight: 500; }
+  .caption { margin: 0; text-align: right; }
+  .number {
+    position: relative;
+    align-self: center;
+    container-type: inline-size;
+    font-family: "Neue Haas Grotesk Display Pro", Helvetica, Arial, sans-serif;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -.03em;
+    white-space: nowrap;
+  }
+  .whole, .word {
+    display: block;
+    font-size: min(27cqw, 62dvh);
+  }
+  .slices { display: none; position: absolute; inset: 0; }
+  .mask { flex: 1; min-width: 0; overflow: hidden; }
+  .word {
+    width: calc(100% * var(--count));
+    margin-left: calc(-100% * var(--index));
+    /* Move the text inside each fixed mask. The middle slice stays put. */
+    --offset: calc(var(--distance) * 300% / var(--count));
+    translate: calc(var(--offset) * (1 - var(--eased, 1))) 0;
+  }
+  .controls {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem 1rem;
+    border-top: 1px solid var(--rule);
+    padding: .5rem clamp(16px, 4vw, 48px);
+  }
+  input { flex: 1; min-width: 6rem; height: 2rem; margin: 0; accent-color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-ready] .runway { height: calc(100% + var(--travel)); }
+    [data-ready] .scene { height: calc(100% - var(--travel)); }
+    [data-ready] .whole { opacity: 0; }
+    [data-ready] .slices, [data-ready] .controls { display: flex; }
+
+    @supports (animation-timeline: scroll()) {
+      .word {
+        animation-name: assemble;
+        animation-duration: auto;
+        animation-fill-mode: both;
+        animation-timeline: --slice-progress;
+      }
+    }
+  }
+
+  @keyframes assemble {
+    from {
+      translate: var(--offset) 0;
+      animation-timing-function: cubic-bezier(.16, 1, .3, 1);
+    }
+    to { translate: 0 0; }
+  }
+</style>
+<main class="demo">
+  <div class="scroll" tabindex="0" role="region" aria-label="Academy’s sliced text demo">
+    <div class="runway">
+      <div class="scene">
+        <h1 class="section-title">Our Mission</h1>
+        <div class="number">
+          <span class="whole">10,000+</span>
+          <div class="slices" aria-hidden="true"></div>
+        </div>
+        <p class="caption">Practitioners in the Academy network</p>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <label for="progress">Scrub the slices</label>
+    <input id="progress" type="range" min="0" max="100" value="0">
+  </div>
+</main>
+<script>
+  const demo = document.querySelector('.demo');
+  const scroll = document.querySelector('.scroll');
+  const number = document.querySelector('.number');
+  const slices = document.querySelector('.slices');
+  const slider = document.querySelector('#progress');
+  const text = document.querySelector('.whole').textContent;
+  const sliceCount = 7;
+  const hasScrollTimeline = CSS.supports('animation-timeline: scroll()');
+
+  // Every mask holds the same full-width number. Moving each copy to the left
+  // by its index means the masks read as one number when the offsets reach 0.
+  slices.style.setProperty('--count', sliceCount);
+  for (let index = 0; index < sliceCount; index++) {
+    const mask = document.createElement('div');
+    mask.className = 'mask';
+    const word = document.createElement('span');
+    word.className = 'word';
+    word.textContent = text;
+    word.style.setProperty('--index', index);
+    word.style.setProperty('--distance', index - (sliceCount - 1) / 2);
+    mask.append(word);
+    slices.append(mask);
+  }
+
+  let frame = 0;
+  function sync() {
+    frame = 0;
+    const travel = scroll.scrollHeight - scroll.clientHeight;
+    const progress = travel > 0 ? Math.max(0, Math.min(1, scroll.scrollTop / travel)) : 1;
+    slider.value = Math.round(progress * 100);
+
+    // Browsers without CSS scroll timelines use Academy’s exponential ease.
+    if (!hasScrollTimeline) {
+      const eased = progress === 1 ? 1 : 1 - 2 ** (-10 * progress);
+      number.style.setProperty('--eased', eased);
+    }
+  }
+
+  function scheduleSync() {
+    if (!frame) frame = requestAnimationFrame(sync);
+  }
+
+  scroll.addEventListener('scroll', scheduleSync, { passive: true });
+  slider.addEventListener('input', () => {
+    scroll.scrollTop = (scroll.scrollHeight - scroll.clientHeight) * slider.valueAsNumber / 100;
+  });
+  demo.dataset.ready = '';
+  new ResizeObserver(scheduleSync).observe(scroll);
+  sync();
+</script>
+</html>
