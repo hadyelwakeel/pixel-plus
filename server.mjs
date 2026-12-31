@@ -33,6 +33,7 @@ http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host}`);
     let rel = decodeURIComponent(url.pathname).replace(/^\/+/, '');
+    if (rel === 'pixel-plus' || rel.startsWith('pixel-plus/')) rel = rel.slice('pixel-plus'.length).replace(/^\/+/, '');
     if (!rel || rel.endsWith('/')) rel += 'index.html';
     const file = path.resolve(ROOT, rel);
     if (!file.startsWith(ROOT)) {
