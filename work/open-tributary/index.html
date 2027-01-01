@@ -25,7 +25,7 @@
 				// it they take none). There's no sending him off any more, so an old
 				// stored 'buddy-off' is ignored.
 				d.classList.add('buddy-on');
-				var home = location.pathname === '/' && !location.hash;
+				var home = (location.pathname.replace(/^\/pixel-plus(?=\/|$)/, '') || '/') === '/' && !location.hash;
 				d.classList.add(!reduce && home ? 'intro-on' : 'intro-skip');
 				// Failsafe: motion hides content until the scripts reveal it. If
 				// they haven't checked in after 3.5s (a slow phone, a failed
